@@ -16,7 +16,11 @@ export const addProduct = asyncHandler(async (req, res) => {
 
 // Read one product by ID
 export const fetchProductById = asyncHandler(async (req, res) => {
-  const product = await Product.findById(req.params.id);
+  const { id } = req.params;
+  const isObjectId = /^[0-9a-fA-F]{24}$/.test(id);
+  const product = isObjectId
+    ? await Product.findById(id)
+    : await Product.findOne({ slug: id });
   if (!product) {
     res.status(404);
     throw new Error("Product not found");
@@ -71,5 +75,21 @@ export const filterProducts = asyncHandler(async (req, res) => {
   if (radio.length) args.price = { $gte: radio[0], $lte: radio[1] };
 
   const products = await Product.find(args);
+  res.json(products);
+});
+
+// sitemap-এর জন্য সব product-এর slug দেয়, আর পুরোনো product-এ slug না থাকলে নিজেই বসিয়ে দেয়
+export const fetchSitemapProducts = asyncHandler(async (req, res) => {
+  const missing = await Product.find({ slug: { $exists: false } });
+  for (const p of missing) {
+    try {
+      await p.save();
+    } catch (e) {
+      console.error("slug backfill failed:", p._id, e.message);
+    }
+  }
+  const products = await Product.find({ slug: { $exists: true } }).select(
+    "slug updatedAt -_id",
+  );
   res.json(products);
 });

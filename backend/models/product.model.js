@@ -39,9 +39,22 @@ const productSchema = mongoose.Schema(
     numReviews: { type: Number, required: true, default: 0 },
     price: { type: Number, required: true, default: 0 },
     countInStock: { type: Number, required: true, default: 0 },
+    slug: {type: String, unique: true, sparse: true, lowercase: true},
   },
   { timestamps: true },
 );
+
+productSchema.pre("validate", function () {
+  if (!this.slug) {
+    const base =
+      this.name
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "product";
+    this.slug = `${base}-${this._id.toString().slice(-6)}`;
+  }
+});
 
 const Product = mongoose.model("Product", productSchema);
 export default Product;

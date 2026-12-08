@@ -7,6 +7,8 @@ import {
   addProduct,
   updateProductDetails,
   removeProduct,
+  fetchTopProducts,
+  fetchSitemapProducts,
 } from "../controllers/product.controller.js";
 import { authenticate, authorizeAdmin } from "../middlewares/authMiddleware.js";
 import { fetchTopProducts } from "../controllers/product.controller.js";
@@ -18,6 +20,7 @@ router
   .post(authenticate, authorizeAdmin, formidable(), addProduct);
 
 router.get("/top", fetchTopProducts);
+router.get("/sitemap", fetchSitemapProducts);
 
 router
   .route("/:id")

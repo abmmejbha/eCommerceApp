@@ -11,7 +11,6 @@ import {
   fetchSitemapProducts,
 } from "../controllers/product.controller.js";
 import { authenticate, authorizeAdmin } from "../middlewares/authMiddleware.js";
-import { fetchTopProducts } from "../controllers/product.controller.js";
 import formidable from "express-formidable";
 
 router

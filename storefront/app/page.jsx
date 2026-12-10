@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { API, imageUrl } from "@/lib/api";
+import { getJson, imageUrl } from "@/lib/api";
 
 export default async function Home() {
-  const res = await fetch(`${API}/api/products`, { next: { revalidate: 60 } });
-  const data = res.ok ? await res.json() : { products: [] };
+  // getJson never throws: if the backend is down the page still renders
+  const data = await getJson("/api/products", { products: [] });
 
   return (
     <main className="mx-auto max-w-5xl p-6">

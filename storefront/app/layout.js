@@ -1,7 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Link from "next/link";
-import Logo from "@/components/Logo";
+import Providers from "@/components/Providers";
+import Navigation from "@/components/Navigation";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  metadataBase: new URL(process.env.SITE_URL),
+  metadataBase: new URL(process.env.SITE_URL || "http://localhost:3001"),
   title: {
     default: "Gizmora",
     template: "%s | Gizmora",
@@ -33,14 +33,13 @@ export default function RootLayout({ children }) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <header className="bg-brand-navy">
-          <div className="mx-auto flex h-16 max-w-5xl items-center px-6">
-            <Link href="/" aria-label="Gizmora home">
-              <Logo height={32} />
-            </Link>
-          </div>
-        </header>
-        {children}
+        <Providers>
+          <Navigation />
+          <div className="flex-1">{children}</div>
+          <footer className="bg-gray-700 py-4 text-center text-white">
+            © 2026 eCommerce App. All rights reserved.
+          </footer>
+        </Providers>
       </body>
     </html>
   );

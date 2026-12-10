@@ -1,13 +1,18 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { API, imageUrl } from "@/lib/api";
+import AddToCart from "@/components/AddToCart";
 
 async function getProduct(slug) {
-  const res = await fetch(`${API}/api/products/${slug}`, {
-    next: { revalidate: 60 },
-  });
-  if (!res.ok) return null;
-  return res.json();
+  try {
+    const res = await fetch(`${API}/api/products/${slug}`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null; // backend unreachable -> show 404 instead of crashing
+  }
 }
 
 export async function generateMetadata({ params }) {
@@ -75,6 +80,16 @@ export default async function ProductPage({ params }) {
           {product.countInStock > 0 ? "In stock" : "Out of stock"}
         </p>
         <p className="mt-4 whitespace-pre-line">{product.description}</p>
+        <AddToCart
+          product={{
+            _id: product._id,
+            slug: product.slug,
+            name: product.name,
+            image: product.image,
+            price: product.price,
+            countInStock: product.countInStock,
+          }}
+        />
       </div>
     </main>
   );
